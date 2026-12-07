@@ -61,10 +61,14 @@
       {
         "text": "Old links kept",
         "highlight": false
+      },
+      {
+        "text": "Found on Google and AI",
+        "highlight": false
       }
     ],
     "tech_title": "Nothing technical.",
-    "tech_text": "Hosting, security, updates: included, and off your mind.",
+    "tech_text": "Hosting, security, updates, Google and AI visibility: included, and off your mind.",
     "work_title": "Recent work",
     "work_count": "projects",
     "screenshot": "screenshot",
@@ -161,6 +165,7 @@
       "Works on mobile, tablet and computer",
       "One round of changes at delivery",
       "Hosting, security and updates",
+      "Google and AI search visibility, Google Business Profile included",
       "Your own space to edit texts, prices and hours, as often as you like"
     ],
     "first_credits": "credits for bigger changes",

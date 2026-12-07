@@ -66,10 +66,14 @@
       {
         "text": "Anciens liens gardés",
         "highlight": false
+      },
+      {
+        "text": "Visible sur Google et l'IA",
+        "highlight": false
       }
     ],
     "tech_title": "Rien de technique.",
-    "tech_text": "Hébergement, sécurité, mises à jour : inclus, et vous n'y pensez plus.",
+    "tech_text": "Hébergement, sécurité, mises à jour, référencement Google et IA : inclus, et vous n'y pensez plus.",
     "work_title": "Travaux récents",
     "work_count": "projets",
     "screenshot": "capture",
@@ -166,6 +170,7 @@
       "Adapté au mobile, à la tablette et à l'ordinateur",
       "Une série de modifications à la livraison",
       "Hébergement, sécurité et mises à jour",
+      "Référencement Google et IA, fiche Google incluse",
       "Votre espace pour modifier textes, prix et horaires, à volonté"
     ],
     "first_credits": "crédits pour les changements plus importants",
