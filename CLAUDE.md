@@ -72,12 +72,26 @@ src/                 Worker code (never published as files)
 - Template tags: `{{t.home.lead}}` (escaped), `{{html t.home.title}}` (lang text with <mark>/<br>), `{{#each work}} {{.name}} {{/each}}`,
   `{{#if .highlight}}…{{else}}…{{/if}}`, `{{> header}}`. Unknown keys fail the build on purpose.
 
-## Contact form
+## Contact form — safety model (FORMS-SAFETY.md, Dec 2026)
 
-`POST /api/contact` (JSON from site.js, or a plain form post without JS). Required: name, business, contact.
-Hidden `lang` field: error messages come back in that language (`MESSAGES` in contact.js).
-Honeypot field `website`. Max 5 sends / IP / hour. Stored in KV as `contact:<date>:<id>`; read at `/outils/messages`.
-No email notification (needs a custom domain + Cloudflare Email Routing).
+Same model as Metodas and Table & Co (full rules: `FORMS-SAFETY.md` in the metodas repo — read it before touching
+the form, site.js, contact.js, the Worker or wrangler.jsonc). Never send the form to a third party (FormSubmit, Formspree…).
+- `POST /api/contact` (`src/contact.js`): Origin check (403) → honeypot `website` (fake ok) → validation (400, `{ok:false}`)
+  → rate limit 5/IP/hour (KV) → **saved first** in D1 `tacto-contacts` (binding `DB`, table `contacts`, `email_status=pending`)
+  → Cloudflare `send_email` binding `EMAIL`, **one email per address** of `CONTACT_TO` (vars), from `CONTACT_FROM`
+  (`forms@tactoagency.com`), reply-to = visitor if the contact is an email; one retry after 1 s, not for recipient/plan refusals
+  → status written back (`sent` / `PARTIAL x/y` / `FAILED` + exact error per address)
+  → `{ok:true}` 200 ONLY if ≥ 1 email left, else 502 + message with hello@tactoagency.com. Without JS: a plain page that tells the truth.
+- `site.js` shows the thank-you ONLY on `res.ok && data.ok === true`.
+- Hourly cron `17 * * * *` → `contactCheck()`: messages of the last 48 h not `sent`/`alerted…` (incl. `pending` > 10 min)
+  → one alert email, marked `alerted (…)`; every run logged in table `checks`.
+- `GET /api/health` (public, no personal data): 200 if the check ran < 90 min ago, nothing unsent, last alert sent, binding + recipients present.
+- Inbox `/outils/messages`: D1 messages with their email status + the old KV messages (before Dec 2026, never emailed).
+- **Free plan rule:** every `CONTACT_TO` address must be a VERIFIED destination (Email Routing → Destination addresses),
+  else `E_RECIPIENT_PLAN_RESTRICTED`. Current recipient: a.rosales@metodas.co. Never change recipients without Audra's OK + a real test.
+- Tests: `node scripts/test_contact.mjs` → `ALL CONTACT TESTS PASS`. Live checks: the GitHub watchdog in the metodas repo
+  (`lead-monitor.yml`: health + invalid POST + both homepages every 3 h; real FR + EN sends on Mondays, `tools/tacto_live_test.mjs`).
+- After the first deploy to main, read the cron back: `GET /accounts/{id}/workers/scripts/tacto/schedules` (PUT it if empty).
 
 ## Photo tool (`/outils`)
 
