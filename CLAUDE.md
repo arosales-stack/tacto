@@ -90,13 +90,36 @@ the form, site.js, contact.js, the Worker or wrangler.jsonc). Never send the for
 - **Free plan rule:** every `CONTACT_TO` address must be a VERIFIED destination (Email Routing → Destination addresses),
   else `E_RECIPIENT_PLAN_RESTRICTED`. Current recipient: a.rosales@metodas.co. Never change recipients without Audra's OK + a real test.
 - Tests: `node scripts/test_contact.mjs` → `ALL CONTACT TESTS PASS`. Live checks: the GitHub watchdog in the metodas repo
-  (`lead-monitor.yml`: health + invalid POST + both homepages every 3 h; real FR + EN sends on Mondays, `tools/tacto_live_test.mjs`).
+  (`lead-monitor.yml`: health + invalid POST + both homepages every 3 h, no email). Real FR + EN sends only by hand
+  (`-f real=true -f only=tacto`, `tools/tacto_live_test.mjs`): Audra wants NO recurring test emails; Claude reports a weekly check in her chat.
 - After the first deploy to main, read the cron back: `GET /accounts/{id}/workers/scripts/tacto/schedules` (PUT it if empty).
 
 ## Photo tool (`/outils`)
 
 Batch photo cleanup for client sites. The browser sends images + one prompt to `POST /api/images/edit`; the Worker
 only adds `OPENAI_API_KEY` and streams to OpenAI `/v1/images/edits`. Files: `public/outils/index.html`, `public/outils/app.js`, `public/app.css`.
+
+## Client sites (one repo + one Worker per client) — read before building or retiring a client site
+
+This repo is the agency ONLY. Every client site (or proposal / tender (AO) preview) lives in ITS OWN repo and Cloudflare Worker,
+named after the client, so the preview link reads `https://<client>.a-rosales.workers.dev` (free plan: 100 Workers per account).
+Never reuse another client's Worker for a new prospect (wrong name in the link, and it overwrites that site).
+
+| Client site | Repo / Worker | Preview link | Status |
+|---|---|---|---|
+| GuTea (bubble tea café) | `arosales-stack/gutea` / `gutea` | https://gutea.a-rosales.workers.dev | **Expired** (Nov–Dec 2026, no reply): shows the expired-link page. CMS off too (see below). |
+| Tender (AO) prospect, Dec 2026 | to create: `arosales-stack/<prospect>` / `<prospect>` | `https://<prospect>.a-rosales.workers.dev` | Not built yet |
+
+- **Template = the GuTea repo.** New client: copy its structure (`build.mjs`, `src/` layout + partials + pages, `content/site.json`,
+  `public/`, `status.json`, `expired.html`, `wrangler.jsonc`), rename the Worker in `wrangler.jsonc`, replace content and design.
+  Connect the new repo to a new Worker in Cloudflare (Workers Builds, build command `node build.mjs`, deploy on `main`).
+- **Expire a preview (client didn't answer) without losing anything:** in that client repo set `status.json` → `"expired": true`
+  and push. The build then publishes ONLY `expired.html` (Tacto-branded « Lien expiré » page, button + logo → https://tactoagency.com)
+  for every URL (`not_found_handling: "404-page"`); the real site stays untouched in `src/`, `content/`, `public/`.
+  Bring it back: `"expired": false`, push. Keep `workers_dev: true` (otherwise the link just fails instead of showing the page).
+- **Switch off its CMS:** remove the client from `src/clients/index.js` here (keep `src/clients/<id>.json`); `/<client>` then shows
+  the agency 404. GuTea's CMS is off since 2026-11-25.
+- Copying `expired.html` into a new client repo: same file, no change needed (agency URL comes from `status.json`).
 
 ## Client CMS (`/<client>`)
 
