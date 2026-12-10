@@ -152,7 +152,7 @@
     "missing": "Please add your name, your business and a way to reach you.",
     "sending": "Sending…",
     "ok": "Thank you! We'll reply within 24 hours.",
-    "failed": "Couldn't send, please try again in a moment."
+    "failed": "Couldn't send. Please try again, or email us at hello@tactoagency.com."
   },
   "pricing": {
     "label": "Pricing",

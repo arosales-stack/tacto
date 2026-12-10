@@ -19,6 +19,14 @@
   },
   // CMS requests & credits, contact messages, rate-limit counters. No id: Cloudflare creates the namespace on first deploy.
   "kv_namespaces": [{ "binding": "CMS_KV" }],
+  // Contact form: every message saved here FIRST, with its email status (see src/contact.js)
+  "d1_databases": [{ "binding": "DB", "database_name": "tacto-contacts", "database_id": "1bf69768-f329-4cdd-8673-a2de26513732" }],
+  // Contact form emails. Free plan: every CONTACT_TO address must be a VERIFIED destination address
+  // (Email Routing → Destination addresses) or Cloudflare refuses it (E_RECIPIENT_PLAN_RESTRICTED).
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": { "CONTACT_TO": "a.rosales@metodas.co", "CONTACT_FROM": "forms@tactoagency.com" },
+  // Hourly safety net: unsent contact messages → alert email; writes the heartbeat read by /api/health
+  "triggers": { "crons": ["17 * * * *"] },
   // Previews (dev branch → https://dev-tacto.a-rosales.workers.dev) don't inherit production settings.
   // They get no KV on purpose: the site pages work; contact form, CMS and rate limits are production-only.
   "previews": { "vars": { "ENVIRONMENT": "preview" } }

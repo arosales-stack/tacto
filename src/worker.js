@@ -1,7 +1,8 @@
 // Tacto Worker — one Worker for the agency site, the team tools and every client CMS.
 //
 //   /, /assets/*, other site pages   public agency site (built from site/ into dist/)
-//   POST /api/contact                public contact form → KV
+//   POST /api/contact                public contact form → D1, emailed (see contact.js, FORMS-SAFETY model)
+//   GET  /api/health                 public, no personal data: contact form safety net status
 //   /login, /logout                  Tacto team login (TOOLS_PASSWORD)
 //   /outils, /outils/*               team only: photo tool, /outils/messages (contact inbox)
 //   POST /api/images/edit            team only: OpenAI image proxy used by the photo tool
@@ -14,7 +15,7 @@
 import { checkPassword, sessionCookie, clearCookie, hasSession, redirect, json } from './auth.js';
 import { clients } from './clients/index.js';
 import { handleCms } from './cms.js';
-import { receiveContact, messagesPage } from './contact.js';
+import { receiveContact, messagesPage, contactCheck, health } from './contact.js';
 import { secure, sameOrigin, tooMany, LIMITS } from './security.js';
 
 const COOKIE = 'tacto_session';
@@ -30,12 +31,15 @@ export default {
     const kind = isClient || APP_PATHS.test(url.pathname) ? 'app' : 'site';
     return secure(await route(request, env, url, clientId, isClient), kind);
   },
+  // Hourly safety net for the contact form (cron "17 * * * *" in wrangler.jsonc)
+  async scheduled(controller, env, ctx) { ctx.waitUntil(contactCheck(env)); },
 };
 
 async function route(request, env, url, clientId, isClient) {
   if (request.method === 'POST' && !sameOrigin(request, url)) return json({ error: 'Forbidden' }, 403);
 
   if (url.pathname === '/api/contact' && request.method === 'POST') return receiveContact(request, env);
+  if (url.pathname === '/api/health' && request.method === 'GET') return health(env);
 
   if (isClient) {
     if (url.pathname === `/${clientId}/login` && request.method === 'POST'

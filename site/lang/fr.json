@@ -157,7 +157,7 @@
     "missing": "Il manque votre nom, votre entreprise ou un moyen de vous joindre.",
     "sending": "Envoi…",
     "ok": "Merci ! On vous répond sous 24 h.",
-    "failed": "Envoi impossible, réessayez dans un instant."
+    "failed": "Envoi impossible. Réessayez, ou écrivez-nous à hello@tactoagency.com."
   },
   "pricing": {
     "label": "Tarifs",

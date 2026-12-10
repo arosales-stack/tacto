@@ -53,11 +53,12 @@ if (form) {
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || form.dataset.msgFailed);
+      // Thank-you ONLY when the server confirms an email really left (never on error, timeout or a guess)
+      if (!(res.ok && data.ok === true)) throw new Error(data.error || form.dataset.msgFailed);
       form.reset();
       say(form.dataset.msgOk, 'ok');
     } catch (err) {
-      say(err.message, 'error');
+      say(err instanceof TypeError ? form.dataset.msgFailed : err.message, 'error'); // network error: our message with our address
     } finally {
       button.disabled = false;
     }

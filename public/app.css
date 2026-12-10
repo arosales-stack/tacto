@@ -132,3 +132,4 @@ button, textarea, input { font: inherit; color: inherit; }
 .msg__top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .msg__top span { color: var(--muted); font-size: 14px; }
 .msg__text { white-space: pre-line; }
+.msg__status { color: var(--muted); font-size: 13px; margin-top: 8px; }
